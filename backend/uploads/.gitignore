@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+
+# Secrets (never commit real passwords or secrets)
+.env
+.env.local
+
+# Build output
+frontend/dist/
+
+# Uploaded files (keep the folders, not the files)
+backend/uploads/photos/*
+backend/uploads/resumes/*
+!backend/uploads/photos/.gitkeep
+!backend/uploads/resumes/.gitkeep
+
+# Logs and OS files
+npm-debug.log*
+.DS_Store
+Thumbs.db
