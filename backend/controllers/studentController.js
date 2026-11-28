@@ -74,4 +74,4 @@ const updateMyProfile = asyncHandler(async (req, res) => {
   res.json({ success: true, message: "Profile updated", profile });
 });
 
-module.exports = { getMyProfile, updateMyProfile };
+module.exports = { getMyProfile, updateMyProfile, calculateCompletion };

@@ -3,10 +3,13 @@ const express = require("express");
 const helmet = require("helmet");
 const cors = require("cors");
 const cookieParser = require("cookie-parser");
+const path = require("path");
 const morgan = require("morgan");
 const connectDB = require("./config/db");
 const authRoutes = require("./routes/authRoutes");
 const studentRoutes = require("./routes/studentRoutes");
+const adminRoutes = require("./routes/adminRoutes");
+const hrRoutes = require("./routes/hrRoutes");
 const { notFoundHandler, errorHandler } = require("./middleware/errorHandler");
 
 const app = express();
@@ -28,6 +31,9 @@ if (process.env.NODE_ENV !== "production") {
   app.use(morgan("dev"));
 }
 
+// Uploaded photos and resumes
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+
 // Health check
 app.get("/api/health", (req, res) => {
   res.json({ success: true, message: "Placement portal API is running" });
@@ -36,6 +42,8 @@ app.get("/api/health", (req, res) => {
 // Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/student", studentRoutes);
+app.use("/api/admin", adminRoutes);
+app.use("/api/hr", hrRoutes);
 
 // Errors
 app.use(notFoundHandler);

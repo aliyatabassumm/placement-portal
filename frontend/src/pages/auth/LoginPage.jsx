@@ -34,7 +34,7 @@ const LoginPage = ({ portal, title, subtitle, dashboardPath }) => {
 
     setSubmitting(true);
     try {
-      await login(email, password, portal);
+      await login(email, password, portal, rememberMe);
       navigate(dashboardPath, { replace: true });
     } catch (err) {
       setServerError(err.response?.data?.message || "Login failed. Please try again.");
@@ -108,7 +108,7 @@ const LoginPage = ({ portal, title, subtitle, dashboardPath }) => {
               />
               Remember me
             </label>
-            <Link to="#" className="font-medium text-indigo-600 hover:text-indigo-800">
+            <Link to={`/${portal}/forgot-password`} className="font-medium text-indigo-600 hover:text-indigo-800">
               Forgot password?
             </Link>
           </div>

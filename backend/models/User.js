@@ -18,7 +18,7 @@ const userSchema = new mongoose.Schema(
     password: {
       type: String,
       required: [true, "Password hash is required"],
-      select: false, // never returned in normal queries
+      select: false,
     },
     role: {
       type: String,
@@ -38,11 +38,20 @@ const userSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    passwordResetTokenHash: {
+      type: String,
+      default: null,
+      select: false,
+    },
+    passwordResetExpires: {
+      type: Date,
+      default: null,
+      select: false,
+    },
   },
   { timestamps: true }
 );
 
-// HR users must belong to a company
 userSchema.pre("validate", function (next) {
   if (this.role === "hr" && !this.companyId) {
     this.invalidate("companyId", "HR users must belong to a company");

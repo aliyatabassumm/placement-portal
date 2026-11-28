@@ -10,6 +10,7 @@ const run = async () => {
 
     await User.deleteMany({ email: { $in: ["admin@test.com", "student@test.com", "hr@test.com"] } });
     await Company.deleteMany({ name: "ABC Technologies" });
+    await StudentProfile.deleteMany({ usn: "1RV21CS001" });
 
     const company = await Company.create({
       name: "ABC Technologies",

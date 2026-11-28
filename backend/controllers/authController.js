@@ -1,12 +1,16 @@
 const bcrypt = require("bcryptjs");
 const ApiError = require("../utils/ApiError");
 const asyncHandler = require("../utils/asyncHandler");
-const { COOKIE_NAME, signToken, cookieOptions } = require("../utils/token");
+const { COOKIE_NAMES, ALL_COOKIE_NAMES, cookieNameFor, signToken, cookieOptions } = require("../utils/token");
 const { User } = require("../models");
 
-const sendTokenResponse = (res, user, statusCode = 200) => {
+const sendTokenResponse = (res, user, statusCode = 200, rememberMe = false) => {
   const token = signToken({ id: user._id, role: user.role });
-  res.cookie(COOKIE_NAME, token, cookieOptions());
+  const options = {
+    ...cookieOptions(),
+    maxAge: rememberMe ? 30 * 24 * 60 * 60 * 1000 : 24 * 60 * 60 * 1000,
+  };
+  res.cookie(cookieNameFor(user.role), token, options);
   res.status(statusCode).json({
     success: true,
     user: {
@@ -20,9 +24,8 @@ const sendTokenResponse = (res, user, statusCode = 200) => {
 };
 
 // POST /api/auth/login
-// Body: { email, password, portal }   portal = "student" | "admin" | "hr"
 const login = asyncHandler(async (req, res) => {
-  const { email, password, portal } = req.body;
+  const { email, password, portal, rememberMe } = req.body;
 
   if (!email || !password || !portal) {
     throw ApiError.badRequest("Email, password and portal are required");
@@ -30,7 +33,6 @@ const login = asyncHandler(async (req, res) => {
 
   const user = await User.findOne({ email: email.toLowerCase().trim() }).select("+password");
 
-  // Same message for wrong email or wrong password (prevents account guessing)
   const isMatch = user ? await bcrypt.compare(password, user.password) : false;
   if (!user || !isMatch) {
     throw ApiError.unauthorized("Invalid email or password");
@@ -40,7 +42,6 @@ const login = asyncHandler(async (req, res) => {
     throw ApiError.forbidden("This account has been disabled");
   }
 
-  // The user must log in through their own portal
   if (user.role !== portal) {
     throw ApiError.forbidden(`This account cannot log in through the ${portal} portal`);
   }
@@ -48,12 +49,18 @@ const login = asyncHandler(async (req, res) => {
   user.lastLogin = new Date();
   await user.save({ validateBeforeSave: false });
 
-  sendTokenResponse(res, user);
+  sendTokenResponse(res, user, 200, Boolean(rememberMe));
 });
 
 // POST /api/auth/logout
+// Clears only the cookie of the portal the user is logged out from
 const logout = asyncHandler(async (req, res) => {
-  res.clearCookie(COOKIE_NAME, { httpOnly: true, sameSite: "lax" });
+  const portal = req.headers["x-portal"];
+  if (portal && COOKIE_NAMES[portal]) {
+    res.clearCookie(COOKIE_NAMES[portal], { httpOnly: true, sameSite: "lax" });
+  } else {
+    ALL_COOKIE_NAMES.forEach((name) => res.clearCookie(name, { httpOnly: true, sameSite: "lax" }));
+  }
   res.json({ success: true, message: "Logged out" });
 });
 
@@ -72,7 +79,6 @@ const getMe = asyncHandler(async (req, res) => {
 });
 
 // PUT /api/auth/change-password
-// Body: { currentPassword, newPassword }
 const changePassword = asyncHandler(async (req, res) => {
   const { currentPassword, newPassword } = req.body;
 

@@ -1,10 +1,13 @@
 const ApiError = require("../utils/ApiError");
 const asyncHandler = require("../utils/asyncHandler");
-const { COOKIE_NAME, verifyToken } = require("../utils/token");
+const { COOKIE_NAMES, ALL_COOKIE_NAMES, verifyToken } = require("../utils/token");
 const { User } = require("../models");
 
+// Uses the cookie for the portal the page belongs to (sent in X-Portal)
 const protect = asyncHandler(async (req, res, next) => {
-  const token = req.cookies?.[COOKIE_NAME];
+  const portal = req.headers["x-portal"];
+  const names = portal && COOKIE_NAMES[portal] ? [COOKIE_NAMES[portal]] : ALL_COOKIE_NAMES;
+  const token = names.map((name) => req.cookies?.[name]).find(Boolean);
   if (!token) {
     throw ApiError.unauthorized();
   }

@@ -16,8 +16,8 @@ export const AuthProvider = ({ children }) => {
       .finally(() => setLoading(false));
   }, []);
 
-  const login = async (email, password, portal) => {
-    const res = await api.post("/auth/login", { email, password, portal });
+  const login = async (email, password, portal, rememberMe = false) => {
+    const res = await api.post("/auth/login", { email, password, portal, rememberMe });
     setUser(res.data.user);
     return res.data.user;
   };

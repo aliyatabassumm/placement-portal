@@ -1,6 +1,14 @@
 const jwt = require("jsonwebtoken");
 
-const COOKIE_NAME = "token";
+// One cookie per portal, so logging into one portal does not log out the others
+const COOKIE_NAMES = {
+  student: "token_student",
+  admin: "token_admin",
+  hr: "token_hr",
+};
+const ALL_COOKIE_NAMES = Object.values(COOKIE_NAMES);
+
+const cookieNameFor = (role) => COOKIE_NAMES[role];
 
 const signToken = (payload) => {
   if (!process.env.JWT_SECRET) {
@@ -22,4 +30,11 @@ const cookieOptions = () => ({
   maxAge: 24 * 60 * 60 * 1000,
 });
 
-module.exports = { COOKIE_NAME, signToken, verifyToken, cookieOptions };
+module.exports = {
+  COOKIE_NAMES,
+  ALL_COOKIE_NAMES,
+  cookieNameFor,
+  signToken,
+  verifyToken,
+  cookieOptions,
+};
